@@ -1,0 +1,396 @@
+<!doctype html><html><head><meta name="robots" content="noindex"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Pack Keymap</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Concept: the full-size keyboard is the map. A detail strip sits under it, reference cards below. Group colour is a tint plus a bottom bar; every key also carries a text label, so colour is never the only cue. */
+:root{
+  --bg:#edf1ef; --surface:#f8faf9; --key:#ffffff; --ink:#16201d; --muted:#566660; --line:#cbd5d1; --accent:#12705e; --focus:#0b57d0; --chip:#e3e9e6;
+  --g-vanilla:#6b7a75; --g-map:#08898e; --g-voice:#7a50d8; --g-storage:#b87300; --g-build:#2a8c3d; --g-create:#cf5228; --g-zoom:#2a6ad2; --g-combat:#c63866; --g-menu:#858f1c;
+  --font-ui:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-key:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --u:48px; --h:56px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111715; --surface:#192220; --key:#212b28; --ink:#e7eeeb; --muted:#9aaca5; --line:#31413c; --accent:#4fd0b4; --focus:#8ab4ff; --chip:#273632;
+    --g-vanilla:#8fa09a; --g-map:#33c2c8; --g-voice:#a48af2; --g-storage:#efa62c; --g-build:#5ac672; --g-create:#ff8859; --g-zoom:#6ca1ff; --g-combat:#ff7a9d; --g-menu:#c1ca47;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111715; --surface:#192220; --key:#212b28; --ink:#e7eeeb; --muted:#9aaca5; --line:#31413c; --accent:#4fd0b4; --focus:#8ab4ff; --chip:#273632;
+  --g-vanilla:#8fa09a; --g-map:#33c2c8; --g-voice:#a48af2; --g-storage:#efa62c; --g-build:#5ac672; --g-create:#ff8859; --g-zoom:#6ca1ff; --g-combat:#ff7a9d; --g-menu:#c1ca47;
+  color-scheme:dark;
+}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+*{box-sizing:border-box}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+.lede{margin:8px 0 0;color:var(--muted);max-width:62ch}
+h2{margin:0 0 10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+.tools{display:flex;flex-direction:column;gap:12px}
+.toolrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.search input{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:min(100%,280px)}
+.search input::placeholder{color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg button{font:inherit;font-weight:600;color:var(--muted);background:transparent;border:0;padding:9px 16px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+#chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 10px;display:inline-flex;gap:8px;align-items:center;cursor:pointer}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--surface))}
+.clear{font:inherit;font-size:13px;color:var(--accent);background:none;border:0;padding:6px;cursor:pointer;text-decoration:underline}
+
+.kbscroll{overflow-x:auto;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.kb{position:relative;width:calc(23*var(--u));height:calc(6.35*var(--h))}
+.k{position:absolute;padding:4px 4px 8px;border:1px solid var(--line);border-radius:7px;color:var(--ink);font:inherit;text-align:left;display:flex;flex-direction:column;gap:1px;overflow:hidden;cursor:pointer;
+  background:color-mix(in srgb,var(--tint,var(--key)) 13%,var(--key))}
+.k::after{content:"";position:absolute;left:4px;right:4px;bottom:3px;height:3px;border-radius:2px;background:var(--bar,transparent)}
+.k .kn{font:700 9px/1 var(--font-key);color:var(--muted);letter-spacing:.02em}
+.k .kl{font:600 10px/1.15 var(--font-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k .km{font:600 9px/1.1 var(--font-key);color:var(--muted)}
+.k.empty{background:transparent;border-style:dashed;cursor:default}
+.k.dim{opacity:.26}
+.k[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:1px;z-index:2}
+.foot{margin:10px 2px 0;font-size:12.5px;color:var(--muted);max-width:90ch}
+
+.detail{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-height:96px}
+.detail h3{margin:0;font-size:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.kc{display:inline-block;font:700 12px/1 var(--font-key);background:var(--chip);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:5px 8px;white-space:nowrap}
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--c) 10%,var(--surface));border-left:4px solid var(--c)}
+.row b{font-weight:600}
+.row small{display:block;color:var(--muted);font-size:12.5px}
+.pill{font-size:11.5px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted);white-space:nowrap}
+.note{margin:0;font-size:13px;color:var(--muted);max-width:75ch}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.card ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+.card li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.card li span.t{color:var(--muted);font-size:13px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px}
+.glist{display:flex;flex-direction:column;gap:18px}
+.gblock h3{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px}
+.gblock h3 i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.keys{display:flex;gap:4px;flex-wrap:wrap}
+.free{display:flex;flex-wrap:wrap;gap:6px}
+@media (max-width:600px){:root{--u:44px;--h:54px}}
+@media (prefers-reduced-motion:no-preference){.k,.chip{transition:opacity .15s,background-color .15s}}
+</style>
+
+<main class="wrap">
+  <header>
+    <h1>Pack Keymap</h1>
+    <p class="lede">Every key in the NeoForge 1.21.1 pack (1.21.1 V1.0), checked against the pack's controls file on Nov 19. These are the controls friends get when they import the pack (Potato, Mid or Ultra). Click a key to see everything bound to it. The shader keys Y , . only exist in Ultra.</p>
+  </header>
+
+  <section class="tools" aria-label="Filters">
+    <div class="toolrow">
+      <label class="search"><span class="sr">Find an action</span><input id="q" type="search" placeholder="Find an action, like map or mute" autocomplete="off"></label>
+      <div class="seg" role="group" aria-label="View">
+        <button type="button" id="vKb" aria-pressed="true">Keyboard</button>
+        <button type="button" id="vList" aria-pressed="false">List</button>
+      </div>
+      <button type="button" class="clear" id="clr" hidden>Clear filters</button>
+    </div>
+    <div id="chips" role="group" aria-label="Filter by group"></div>
+  </section>
+
+  <section id="kbView" aria-label="Keyboard map">
+    <div class="kbscroll"><div class="kb" id="kb"></div></div>
+    <p class="foot">Key names follow the US layout, which is what Minecraft stores. Positions match a Latin American keyboard, but symbol keys such as ; ' [ ] \ print different characters there. EMI keeps its own keys in its config, so they are not listed.</p>
+    <div class="detail" id="detail" aria-live="polite"></div>
+  </section>
+
+  <section id="listView" hidden aria-label="Action list"><div class="glist" id="glist"></div></section>
+
+  <section class="cards" aria-label="Reference">
+    <div class="card"><h2>Mouse</h2><ul id="mouse"></ul></div>
+    <div class="card"><h2>Held keys and combos</h2><ul id="combos"></ul>
+      <p class="note" style="margin-top:10px">Alt is shared on purpose by Create, Railways, Copycats, Effortless Building and Iron's Spellbooks. If one of them pops up when you did not want it, rebind that one.</p></div>
+    <div class="card"><h2>Still free</h2>
+      <div class="free" id="free"></div>
+      <p class="note" style="margin-top:10px">Plain Z, O and H are free in game, and so are ; and '. Every other plain letter is taken, so new mods should get an Alt or Ctrl combo. Stay away from Alt with W, A, S or D.</p></div>
+    <div class="card"><h2>Unbound on purpose</h2>
+      <ul id="unbound"></ul>
+      <p class="note" style="margin-top:10px">These had a default key that clashed with something you use more. Bind one in Options, Controls if you want it.</p></div>
+  </section>
+
+  <section class="card" aria-label="What changed">
+    <h2>What changed on the move to 1.21.1</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Key</th><th>Now</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td><span class="kc">Enter</span> <span class="kc">T</span></td><td>Chat on Enter. T opens the Curios gear screen.</td><td>Same chat key as before. T was free, and it reads as trinkets.</td></tr>
+        <tr><td><span class="kc">C</span></td><td>Zoom (Just Zoom). In menus it still does backpack, trade cycling and map chat.</td><td>Cataclysm helmet moved to Alt+C so zoom keeps C.</td></tr>
+        <tr><td><span class="kc">V</span> <span class="kc">G</span> <span class="kc">N</span></td><td>Voice chat menu, voice chat group, mute microphone</td><td>Iron's Spells cast moved to X and Cataclysm boots to Alt+V so voice keeps V.</td></tr>
+        <tr><td><span class="kc">M</span></td><td>Open map</td><td>Kept. Voice chat's own default was M.</td></tr>
+        <tr><td><span class="kc">X</span></td><td>Cast spell (Iron's Spellbooks)</td><td>Was V. R still opens the spell wheel.</td></tr>
+        <tr><td><span class="kc">R</span></td><td>Spell wheel. Alt+R is the train route overlay.</td><td>Navigator overlay defaulted to R.</td></tr>
+        <tr><td><span class="kc">Y</span> <span class="kc">,</span> <span class="kc">.</span></td><td>Shaders: toggle, pack list, reload</td><td>Same as the old pack. Only in the Ultra pack.</td></tr>
+        <tr><td><span class="kc">Gone</span></td><td>Essential (emotes, cosmetics) and Open Parties and Claims</td><td>Not in the shared packs. H, ; and ' are free again.</td></tr>
+        <tr><td><span class="kc">Alt</span></td><td>Effortless radial menu. Shoulder Surfing free look is unbound.</td><td>Keeps Alt for building. Free look is rarely used.</td></tr>
+        <tr><td><span class="kc">J</span> <span class="kc">K</span></td><td>J clears toasts. K locks block rotation (Quark).</td><td>Mod defaults, nothing else wanted them.</td></tr>
+        <tr><td><span class="kc">New</span></td><td>Just Hammers, Hands-On Delight (optional, off by default) and Diegesis</td><td>Added Nov 19. None of them adds a key, so nothing moved.</td></tr>
+        <tr><td><span class="kc">Gone</span></td><td>Aether, Twilight Forest, Bumblezone, Accessories, Create Hypertubes, Simulated (rotate mode), Legendary Tooltips</td><td>Removed from the pack. Their keys were cleared from the controls file. Fast Item Frames and Improved Mobs were removed later; neither had keys.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var GROUPS=[['vanilla','Vanilla'],['map','Map'],['voice','Voice chat'],['storage','Backpacks, storage and gear'],['build','Building'],['create','Create and trains'],['zoom','Zoom and camera'],['combat','Combat and magic'],['menu','Menus and info']];
+  var GN={};GROUPS.forEach(function(g){GN[g[0]]=g[1];});
+  var MODN={ctrl:'Ctrl',alt:'Alt',shift:'Shift'};
+
+  // [key, modifier, short label, long label, group, source, where (g in game, m in menus), held-item menu]
+  var B=[
+    ['w','','Forward','Move forward','vanilla','Minecraft','g'],['a','','Left','Strafe left','vanilla','Minecraft','g'],['s','','Back','Move back','vanilla','Minecraft','g'],['d','','Right','Strafe right','vanilla','Minecraft','g'],
+    ['space','','Jump','Jump','vanilla','Minecraft','g'],['lshift','','Sneak','Sneak','vanilla','Minecraft','g'],['lctrl','','Sprint','Sprint','vanilla','Minecraft','g'],
+    ['q','','Drop','Drop item','vanilla','Minecraft','g'],['e','','Inventory','Open inventory','vanilla','Minecraft','g'],['enter','','Chat','Open chat','vanilla','Minecraft','g'],
+    ['tab','','Players','Player list','vanilla','Minecraft','g'],['slash','','Command','Start a command','vanilla','Minecraft','g'],['p','','Social','Social interactions','vanilla','Minecraft','g'],
+    ['f2','','Shot','Screenshot','vanilla','Minecraft','g'],['f5','','View','Change camera view','vanilla','Minecraft','g'],['f11','','Full','Fullscreen','vanilla','Minecraft','g'],
+    ['f','','Offhand','Swap item with offhand','vanilla','Minecraft','g'],['l','','Advance','Advancements','vanilla','Minecraft','g'],
+    ['1','','Slot 1','Hotbar slot 1','vanilla','Minecraft','g'],['2','','Slot 2','Hotbar slot 2','vanilla','Minecraft','g'],['3','','Slot 3','Hotbar slot 3','vanilla','Minecraft','g'],
+    ['4','','Slot 4','Hotbar slot 4','vanilla','Minecraft','g'],['5','','Slot 5','Hotbar slot 5','vanilla','Minecraft','g'],['6','','Slot 6','Hotbar slot 6','vanilla','Minecraft','g'],
+    ['7','','Slot 7','Hotbar slot 7','vanilla','Minecraft','g'],['8','','Slot 8','Hotbar slot 8','vanilla','Minecraft','g'],['9','','Slot 9','Hotbar slot 9','vanilla','Minecraft','g'],
+    ['m1','','Attack','Attack or break block','vanilla','Minecraft','g'],['m2','','Use','Use item or place block','vanilla','Minecraft','g'],['m3','','Pick','Pick block','vanilla','Minecraft','g'],
+
+    ['m','','Map','Open the full-screen map','map','Journeymap','g'],['j','ctrl','Minimap','Show or hide the minimap','map','Journeymap','g'],
+    ['backslash','','Preset','Cycle minimap preset','map','Journeymap','g'],['equal','','Zoom +','Minimap zoom in','map','Journeymap','g'],['minus','','Zoom -','Minimap zoom out','map','Journeymap','g'],
+    ['lbracket','','Mini type','Change minimap type','map','Journeymap','g'],
+    ['up','','Pan up','Pan the map up (map screen)','map','Journeymap','m'],['down','','Pan down','Pan the map down (map screen)','map','Journeymap','m'],
+    ['left','','Pan left','Pan the map left (map screen)','map','Journeymap','m'],['right','','Pan right','Pan the map right (map screen)','map','Journeymap','m'],
+    ['n','','Waypoints','Waypoint manager (map screen)','map','Journeymap','m'],['o','','Options','Map options (map screen)','map','Journeymap','m'],
+    ['f','','Follow','Follow player (map screen)','map','Journeymap','m'],['c','','Chat pos','Move chat position (map screen)','map','Journeymap','m'],
+
+    ['n','','Mute','Mute microphone','voice','Simple Voice Chat','g'],['v','','Voice','Open voice chat menu','voice','Simple Voice Chat','g'],['g','','Group','Voice chat groups','voice','Simple Voice Chat','g'],
+
+    ['b','','Backpack','Open backpack','storage','Sophisticated Backpacks','g'],['c','','Pack GUI','Backpack inventory interaction','storage','Sophisticated Backpacks','m'],
+    ['z','alt','Upgrade 1','Toggle backpack upgrade 1','storage','Sophisticated Backpacks','g'],['x','alt','Upgrade 2','Toggle backpack upgrade 2','storage','Sophisticated Backpacks','g'],
+    ['m3','','Sort','Sort container','storage','Sophisticated Core','m'],['lbracket','','To chest','Transfer items to storage','storage','Sophisticated Core','m'],['rbracket','','To inv','Transfer items to inventory','storage','Sophisticated Core','m'],
+    ['lshift','','Carry','Carry On: hold while picking up','storage','Carry On','g'],['t','','Curios','Open the Curios gear screen','storage','Curios','g'],
+
+    ['c','','Zoom','Zoom the view','zoom','Just Zoom','g'],['m9','','Zoom +','Zoom in','zoom','Just Zoom','g'],['m10','','Zoom -','Zoom out','zoom','Just Zoom','g'],
+    ['u','','Shoulder','Swap camera shoulder','zoom','Shoulder Surfing','g'],['left','','Cam left','Move camera left','zoom','Shoulder Surfing','g'],['right','','Cam right','Move camera right','zoom','Shoulder Surfing','g'],
+    ['up','','Cam in','Move camera closer','zoom','Shoulder Surfing','g'],['down','','Cam out','Move camera back','zoom','Shoulder Surfing','g'],
+    ['pgup','','Cam up','Raise the camera','zoom','Shoulder Surfing','g'],['pgdn','','Cam down','Lower the camera','zoom','Shoulder Surfing','g'],
+    ['f12','','Quark cam','Quark camera mode','zoom','Quark','g'],
+
+    ['lalt','','Radial','Build mode radial menu','build','Effortless Building','g',1],['z','ctrl','Undo','Undo last build','build','Effortless Building','g'],
+    ['y','ctrl','Redo','Redo last build','build','Effortless Building','g'],['kpadd','','Modifiers','Open the build modifiers screen','build','Effortless Building','g'],
+    ['f9','','Cull','Update culling for framed blocks','build','Framed Blocks','g'],
+
+    ['lalt','','Toolbox','Toolbox selection','create','Create','g',1],['lalt','','Tools','Create tool menu','create','Create','g',1],
+    ['lalt','','Bogeys','Bogey menu (holding a bogey)','create','Steam n Rails','g',1],['lalt','','Tracks','Track cycle menu (holding track)','create','Steam n Rails','g',1],
+    ['lalt','','Fill','Fill a copycat','create','Copycats','g',1],
+    ['r','alt','Route','Train navigator route overlay options','create','Create Railways Navigator','g'],['w','','Ponder','Ponder: hold over an item','create','Create','m'],
+
+    ['i','','Inspect','Inspect weapon','combat','Punchy','g'],['f8','','Punchy','Punchy menu','combat','Punchy','g'],
+    ['r','','Spells','Open the spell wheel','combat','Iron\'s Spellbooks','g'],['x','','Cast','Cast the selected spell','combat','Iron\'s Spellbooks','g'],
+    ['lalt','','Spell bar','Hold with a number key to cast from the spell bar','combat','Iron\'s Spellbooks','g',1],
+    ['g','alt','Ability','Cataclysm weapon ability','combat','L_Ender\'s Cataclysm','g'],['c','alt','Helmet','Cataclysm helmet ability','combat','L_Ender\'s Cataclysm','g'],
+    ['y','alt','Chest','Cataclysm chestplate ability','combat','L_Ender\'s Cataclysm','g'],['v','alt','Boots','Cataclysm boots ability','combat','L_Ender\'s Cataclysm','g'],
+
+    ['y','','Shaders','Toggle shaders (Ultra only)','menu','Iris','g'],['comma','','Packs','Shader pack list (Ultra only)','menu','Iris','g'],['period','','Reload','Reload shaders (Ultra only)','menu','Iris','g'],
+    ['c','','Cycle','Cycle villager trades','menu','Trade Cycling','m'],
+    ['k','','Lock turn','Lock block rotation','menu','Quark','g'],['m4','','Back','Go back in menus','menu','Quark','m'],
+    ['j','','Toasts','Clear pop-up toasts','menu','Toast Control','g'],
+    ['g','','Tab','Cycle tooltip tab','menu','Simply Tooltips','m'],['h','','GIF','Capture tooltip GIF','menu','Simply Tooltips','m'],
+    ['kp0','','Jade cfg','Jade settings','menu','Jade','g'],['kp1','','Overlay','Jade overlay on or off','menu','Jade','g'],['kp2','','Liquids','Jade: toggle liquids','menu','Jade','g'],
+    ['kp5','','Narrate','Jade: narrate','menu','Jade','g'],['lshift','','Details','Jade: show details while held','menu','Jade','g'],
+    ['kp8','','Wings','Toggle cosmetic wings','menu','Placebo','g'],['kp9','','Trails','Toggle cosmetic trails','menu','Placebo','g'],
+    ['tab','','Chapter +','Next quest chapter','menu','FTB Quests','m'],['tab','shift','Chapter -','Previous quest chapter','menu','FTB Quests','m'],
+    ['f','ctrl','Search','Search quests','menu','FTB Quests','m'],['p','ctrl','Prefs','Quest player preferences','menu','FTB Quests','m'],['equal','','Zoom +','Zoom the quest map in','menu','FTB Quests','m'],['minus','','Zoom -','Zoom the quest map out','menu','FTB Quests','m'],
+    ['0','','Reset','Reset quest map zoom','menu','FTB Quests','m'],['space','','Recenter','Recenter the quest map','menu','FTB Quests','m'],['f1','','Info','Extended quest info','menu','FTB Quests','m']
+  ];
+  var BIND=B.map(function(r){return {code:r[0],mod:r[1],s:r[2],l:r[3],g:r[4],src:r[5],w:r[6],held:!!r[7]};});
+  function isMouse(c){return /^m\d+$/.test(c);}
+
+  var KB=[];
+  function add(code,label,x,y,w,h){KB.push({code:code,label:label,x:x,y:y,w:w||1,h:h||1});}
+  var Y=[0,1.35,2.35,3.35,4.35,5.35],i;
+  add('esc','Esc',0,Y[0]);
+  [['f1',2],['f2',3],['f3',4],['f4',5],['f5',6.5],['f6',7.5],['f7',8.5],['f8',9.5],['f9',11],['f10',12],['f11',13],['f12',14]].forEach(function(a){add(a[0],a[0].toUpperCase(),a[1],Y[0]);});
+  add('grave','`',0,Y[1]);for(i=1;i<=9;i++)add(String(i),String(i),i,Y[1]);add('0','0',10,Y[1]);add('minus','-',11,Y[1]);add('equal','=',12,Y[1]);add('backspace','Backspace',13,Y[1],2);
+  add('tab','Tab',0,Y[2],1.5);'qwertyuiop'.split('').forEach(function(c,n){add(c,c.toUpperCase(),1.5+n,Y[2]);});add('lbracket','[',11.5,Y[2]);add('rbracket',']',12.5,Y[2]);add('backslash','\\',13.5,Y[2],1.5);
+  add('caps','Caps',0,Y[3],1.75);'asdfghjkl'.split('').forEach(function(c,n){add(c,c.toUpperCase(),1.75+n,Y[3]);});add('semicolon',';',10.75,Y[3]);add('apostrophe',"'",11.75,Y[3]);add('enter','Enter',12.75,Y[3],2.25);
+  add('lshift','Shift',0,Y[4],2.25);'zxcvbnm'.split('').forEach(function(c,n){add(c,c.toUpperCase(),2.25+n,Y[4]);});add('comma',',',9.25,Y[4]);add('period','.',10.25,Y[4]);add('slash','/',11.25,Y[4]);add('rshift','Shift',12.25,Y[4],2.75);
+  add('lctrl','Ctrl',0,Y[5],1.25);add('lwin','Win',1.25,Y[5],1.25);add('lalt','Alt',2.5,Y[5],1.25);add('space','Space',3.75,Y[5],6.25);add('ralt','Alt',10,Y[5],1.25);add('rwin','Win',11.25,Y[5],1.25);add('menu','Menu',12.5,Y[5],1.25);add('rctrl','Ctrl',13.75,Y[5],1.25);
+  add('ins','Ins',15.5,Y[1]);add('home','Home',16.5,Y[1]);add('pgup','PgUp',17.5,Y[1]);add('del','Del',15.5,Y[2]);add('end','End',16.5,Y[2]);add('pgdn','PgDn',17.5,Y[2]);
+  add('up','Up',16.5,Y[4]);add('left','Left',15.5,Y[5]);add('down','Down',16.5,Y[5]);add('right','Right',17.5,Y[5]);
+  add('numlk','Num',19,Y[1]);add('kpdiv','/',20,Y[1]);add('kpmul','*',21,Y[1]);add('kpsub','-',22,Y[1]);
+  add('kp7','7',19,Y[2]);add('kp8','8',20,Y[2]);add('kp9','9',21,Y[2]);add('kpadd','+',22,Y[2],1,2);
+  add('kp4','4',19,Y[3]);add('kp5','5',20,Y[3]);add('kp6','6',21,Y[3]);
+  add('kp1','1',19,Y[4]);add('kp2','2',20,Y[4]);add('kp3','3',21,Y[4]);add('kpenter','Ent',22,Y[4],1,2);
+  add('kp0','0',19,Y[5],2);add('kpdot','.',21,Y[5]);
+
+  var MOUSE={m1:'Left click',m2:'Right click',m3:'Middle click',m4:'Mouse 4 (back)',m9:'Mouse 9',m10:'Mouse 10'};
+  var NAME={};KB.forEach(function(k){NAME[k.code]=k.label;});
+  var NAMEFIX={lshift:'Shift',lctrl:'Ctrl',lalt:'Alt',kp0:'Keypad 0',kp1:'Keypad 1',kp2:'Keypad 2',kp3:'Keypad 3',kp4:'Keypad 4',kp5:'Keypad 5',kp8:'Keypad 8',kp9:'Keypad 9',kpadd:'Keypad +',pgup:'Page Up',pgdn:'Page Down',esc:'Esc',enter:'Enter',space:'Space',backspace:'Backspace',apostrophe:"'",comma:',',period:'.',lbracket:'[',rbracket:']',backslash:'\\',minus:'-',equal:'=',slash:'/',up:'Up',down:'Down',left:'Left',right:'Right',tab:'Tab',caps:'Caps Lock',semicolon:';'};
+  function kname(c){return MOUSE[c]||NAMEFIX[c]||NAME[c]||c.toUpperCase();}
+  function combo(b){return (b.mod?MODN[b.mod]+' + ':'')+kname(b.code);}
+  function gcss(g){return 'var(--g-'+g+')';}
+
+  var state={groups:{},q:'',sel:null,view:'kb'};
+  function active(){return Object.keys(state.groups).length>0||state.q!=='';}
+  function match(b){
+    if(Object.keys(state.groups).length&&!state.groups[b.g])return false;
+    if(state.q){var t=(b.s+' '+b.l+' '+b.src+' '+GN[b.g]+' '+combo(b)).toLowerCase();if(t.indexOf(state.q)<0)return false;}
+    return true;
+  }
+
+  var kbEl=document.getElementById('kb');
+  var keyEls={};
+  KB.forEach(function(k){
+    var el=document.createElement('button');el.type='button';el.className='k';
+    el.style.left='calc('+k.x+' * var(--u) + 2px)';el.style.top='calc('+k.y+' * var(--h) + 2px)';
+    el.style.width='calc('+k.w+' * var(--u) - 4px)';el.style.height='calc('+k.h+' * var(--h) - 4px)';
+    el.addEventListener('click',function(){state.sel=k.code;render();});
+    kbEl.appendChild(el);keyEls[k.code]={el:el,k:k};
+  });
+
+  function renderKeys(){
+    KB.forEach(function(k){
+      var o=keyEls[k.code],bs=BIND.filter(function(b){return b.code===k.code&&match(b);});
+      var all=BIND.some(function(b){return b.code===k.code;});
+      var el=o.el;el.innerHTML='';
+      el.classList.toggle('empty',!all);
+      el.classList.toggle('dim',active()&&!bs.length);
+      el.setAttribute('aria-pressed',String(state.sel===k.code));
+      var groups=[];bs.forEach(function(b){if(groups.indexOf(b.g)<0)groups.push(b.g);});
+      var tintSrc=groups.length?groups[0]:null;
+      if(groups.length===0){el.style.removeProperty('--tint');el.style.removeProperty('--bar');}
+      else{
+        el.style.setProperty('--tint',gcss(tintSrc));
+        var n=groups.length,stops=groups.map(function(g,ix){return gcss(g)+' '+(ix*100/n)+'% '+((ix+1)*100/n)+'%';}).join(',');
+        el.style.setProperty('--bar','linear-gradient(90deg,'+stops+')');
+      }
+      var nm=document.createElement('span');nm.className='kn';nm.textContent=k.label;el.appendChild(nm);
+      var plain=bs.filter(function(b){return !b.mod;}).sort(function(a,b){return (a.w==='g'?0:1)-(b.w==='g'?0:1);});
+      var modded=bs.filter(function(b){return b.mod;});
+      var shown=plain.concat(modded),max=k.h>1?5:2,n2=0;
+      shown.slice(0,max).forEach(function(b){
+        var l=document.createElement('span');l.className='kl';l.textContent=(b.mod?MODN[b.mod]+' ':'')+b.s;el.appendChild(l);n2++;
+      });
+      if(shown.length>max){var m=document.createElement('span');m.className='km';m.textContent='+'+(shown.length-max);el.appendChild(m);}
+      el.title=k.label+(bs.length?': '+bs.map(function(b){return (b.mod?MODN[b.mod]+'+':'')+b.l;}).join('; '):' (unused)');
+    });
+  }
+
+  function renderDetail(){
+    var d=document.getElementById('detail');d.innerHTML='';
+    if(!state.sel){d.innerHTML='<p class="note">Select a key to see every action on it, where it works, and which mod owns it.</p>';return;}
+    var bs=BIND.filter(function(b){return b.code===state.sel;});
+    var h=document.createElement('h3');h.innerHTML='<span class="kc"></span><span></span>';
+    h.firstChild.textContent=kname(state.sel);
+    h.lastChild.textContent=bs.length?(bs.length+(bs.length===1?' action':' actions')):'Nothing bound';
+    d.appendChild(h);
+    if(!bs.length){var p=document.createElement('p');p.className='note';p.textContent='This key is free. You can bind it to a new mod without clashing with anything.';d.appendChild(p);return;}
+    var rows=document.createElement('div');rows.className='rows';
+    bs.slice().sort(function(a,b){return (a.mod?1:0)-(b.mod?1:0)||(a.w==='g'?0:1)-(b.w==='g'?0:1);}).forEach(function(b){
+      var r=document.createElement('div');r.className='row';r.style.setProperty('--c',gcss(b.g));
+      var kc=document.createElement('span');kc.className='kc';kc.textContent=combo(b);
+      var mid=document.createElement('div');mid.innerHTML='<b></b><small></small>';mid.firstChild.textContent=b.l;mid.lastChild.textContent=b.src+' · '+GN[b.g];
+      var pl=document.createElement('span');pl.className='pill';pl.textContent=b.held?'Held item':(b.w==='g'?'In game':'In menus');
+      r.appendChild(kc);r.appendChild(mid);r.appendChild(pl);rows.appendChild(r);
+    });
+    d.appendChild(rows);
+    var hasG=bs.some(function(b){return !b.mod&&b.w==='g'&&!b.held;}),hasM=bs.some(function(b){return !b.mod&&b.w==='m';}),held=bs.filter(function(b){return b.held;}).length>1;
+    var note=null;
+    if(held)note='Several mods share Alt by default. If two open at once, rebind one of them.';
+    else if(hasG&&hasM)note='This key does one thing in the game and another inside menus, so the two never clash.';
+    if(note){var p2=document.createElement('p');p2.className='note';p2.textContent=note;d.appendChild(p2);}
+  }
+
+  function renderList(){
+    var g=document.getElementById('glist');g.innerHTML='';
+    GROUPS.forEach(function(gr){
+      var bs=BIND.filter(function(b){return b.g===gr[0]&&match(b);});if(!bs.length)return;
+      var blk=document.createElement('div');blk.className='gblock';blk.style.setProperty('--c',gcss(gr[0]));
+      blk.innerHTML='<h3><i></i><span></span></h3><div class="tablewrap"><table><thead><tr><th>Action</th><th>Keys</th><th>Mod</th><th>Where</th></tr></thead><tbody></tbody></table></div>';
+      blk.querySelector('span').textContent=gr[1];
+      var tb=blk.querySelector('tbody');
+      bs.forEach(function(b){
+        var tr=document.createElement('tr');
+        var c1=document.createElement('td');c1.textContent=b.l;
+        var c2=document.createElement('td');var kc=document.createElement('span');kc.className='kc';kc.textContent=combo(b);c2.appendChild(kc);
+        var c3=document.createElement('td');c3.textContent=b.src;
+        var c4=document.createElement('td');c4.textContent=b.held?'Held item':(b.w==='g'?'In game':'In menus');
+        tr.appendChild(c1);tr.appendChild(c2);tr.appendChild(c3);tr.appendChild(c4);tb.appendChild(tr);
+      });
+      g.appendChild(blk);
+    });
+    if(!g.children.length)g.innerHTML='<p class="note">Nothing matches. Clear the filters to see every action.</p>';
+  }
+
+  function renderChips(){
+    var c=document.getElementById('chips');c.innerHTML='';
+    GROUPS.forEach(function(gr){
+      var b=document.createElement('button');b.type='button';b.className='chip';b.style.setProperty('--c',gcss(gr[0]));
+      b.setAttribute('aria-pressed',String(!!state.groups[gr[0]]));b.innerHTML='<i></i><span></span>';b.lastChild.textContent=gr[1];
+      b.addEventListener('click',function(){if(state.groups[gr[0]])delete state.groups[gr[0]];else state.groups[gr[0]]=true;render();});
+      c.appendChild(b);
+    });
+    document.getElementById('clr').hidden=!active();
+  }
+
+  function cards(){
+    var m=document.getElementById('mouse');m.innerHTML='';
+    Object.keys(MOUSE).forEach(function(code){
+      var bs=BIND.filter(function(b){return b.code===code;});if(!bs.length)return;
+      var li=document.createElement('li');var kc=document.createElement('span');kc.className='kc';kc.textContent=MOUSE[code];li.appendChild(kc);
+      var t=document.createElement('span');t.className='t';t.textContent=bs.map(function(b){return (b.mod?MODN[b.mod]+'+click: ':'')+b.l+' ('+b.src+')';}).join(' · ');li.appendChild(t);m.appendChild(li);
+    });
+    var c=document.getElementById('combos');c.innerHTML='';
+    ['ctrl','alt','shift'].forEach(function(mod){
+      BIND.filter(function(b){return b.mod===mod&&!isMouse(b.code);}).forEach(function(b){
+        var li=document.createElement('li');var kc=document.createElement('span');kc.className='kc';kc.textContent=combo(b);li.appendChild(kc);
+        var t=document.createElement('span');t.className='t';t.textContent=b.l+' ('+b.src+')';li.appendChild(t);c.appendChild(li);
+      });
+    });
+    var f=document.getElementById('free');f.innerHTML='';
+    ['Z (plain)','O (in game)','H (in game)',';',"'",'F4','F6','F7','F10','`','Insert','Home','End','Keypad 3','Keypad 4','Keypad 6','Keypad 7','Keypad -','Keypad *','Keypad /','Ctrl + R','Alt + B E F H I J K L M N O P Q T U'].forEach(function(x){
+      var s=document.createElement('span');s.className='kc';s.textContent=x;f.appendChild(s);
+    });
+    var ub=document.getElementById('unbound');ub.innerHTML='';
+    [['Artifacts toggles (flamingo, night vision goggles, charms)','No spare keys'],['Iron\'s Spells quick cast 1 to 15','Spell bar modifier covers it'],['Better Combat feint','No spare key'],
+     ['FTB Quests open screen, FTB Teams screen','Open from the inventory button'],['Shoulder Surfing free look and presets','Alt is busy'],['Punchy sword inspect variants','Inspect stays on I'],
+     ['Journeymap create and toggle waypoints','B is the backpack'],['Supplementaries quiver','V is voice chat'],
+     ['Quark hotbar change, variant selector, autorun, sorting','Rarely used'],['Voice chat push to talk, disable, whisper, settings','N mutes instead'],['Backpack upgrades 3 to 5, tool swap','Only two upgrade keys used'],
+     ['Dungeon config, Just Zoom options, Vein mining, Tombstone','Open from the mod menu']].forEach(function(a){
+      var li=document.createElement('li');var kc=document.createElement('span');kc.className='kc';kc.textContent=a[0];li.appendChild(kc);
+      var t=document.createElement('span');t.className='t';t.textContent=a[1];li.appendChild(t);ub.appendChild(li);
+    });
+  }
+
+  function render(){
+    renderChips();renderKeys();renderDetail();renderList();
+    document.getElementById('kbView').hidden=state.view!=='kb';
+    document.getElementById('listView').hidden=state.view!=='list';
+    document.getElementById('vKb').setAttribute('aria-pressed',String(state.view==='kb'));
+    document.getElementById('vList').setAttribute('aria-pressed',String(state.view==='list'));
+  }
+  document.getElementById('q').addEventListener('input',function(e){state.q=e.target.value.trim().toLowerCase();render();});
+  document.getElementById('clr').addEventListener('click',function(){state.groups={};state.q='';document.getElementById('q').value='';render();});
+  document.getElementById('vKb').addEventListener('click',function(){state.view='kb';render();});
+  document.getElementById('vList').addEventListener('click',function(){state.view='list';render();});
+  if(window.innerWidth<700)state.view='list';state.sel='m';cards();render();
+})();
+</script>
+
+</body></html>
